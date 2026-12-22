@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuizHub — Ôn Tập Trắc Nghiệm Chuyên Ngành</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <button id="brandHomeBtn" class="brand-logo" type="button" title="Về trang chủ">
+          <span class="brand-mark" aria-hidden="true">Q</span>
+          <span class="brand-text">
+            <strong>QuizHub</strong>
+            <small>Ôn tập &amp; Giải thích tức thì</small>
+          </span>
+        </button>
+
+        <div class="topbar-actions">
+          <button id="openMultiplayerBtn" class="btn btn-secondary btn-sm" type="button">
+            🏆 Thi đấu nhiều người
+          </button>
+          <button id="openGuideBtn" class="btn btn-ghost btn-sm" type="button">
+            Hướng dẫn thêm bộ đề
+          </button>
+          <button id="openImportBtn" class="btn btn-primary btn-sm" type="button">
+            + Thêm bộ quiz
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+      <!-- VIEW 1: LIBRARY / HOME -->
+      <section id="libraryView" class="view active" aria-label="Danh sách bộ câu hỏi">
+        <div class="hero-banner">
+          <div class="hero-copy">
+            <span class="eyebrow">Học tập chủ động • Phản hồi tức thì</span>
+            <h1>Ngân hàng trắc nghiệm &amp; giải thích lý thuyết</h1>
+            <p>
+              Chọn một bộ đề bên dưới để bắt đầu luyện tập. Mỗi câu hỏi sau khi chọn đáp án
+              sẽ hiển thị ngay kết quả <strong>Đúng / Sai</strong> kèm <strong>cơ sở lý thuyết</strong>.
+            </p>
+          </div>
+          <div class="hero-stats" id="libraryStats">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input id="searchQuizInput" type="search" placeholder="Tìm kiếm bộ câu hỏi theo tên, môn học..." />
+          </div>
+          <div id="categoryFilterPills" class="filter-pills">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div id="quizGrid" class="quiz-grid">
+          <!-- Quiz cards rendered by JS -->
+        </div>
+      </section>
+
+      <!-- VIEW 2: QUIZ SETUP (SELECT SECTIONS & OPTIONS) -->
+      <section id="setupView" class="view" aria-label="Cấu hình bài thi">
+        <div class="breadcrumb-row">
+          <button id="backToLibraryFromSetup" class="btn btn-ghost btn-sm" type="button">
+            ← Quay lại thư viện
+          </button>
+        </div>
+
+        <div class="setup-card">
+          <div class="setup-header">
+            <span id="setupCategoryBadge" class="badge badge-accent">Marketing</span>
+            <h2 id="setupQuizTitle">Tên bộ đề</h2>
+            <p id="setupQuizSubtitle" class="muted"></p>
+          </div>
+
+          <div class="setup-section">
+            <div class="setup-section-head">
+              <h3>Chọn học phần muốn ôn tập</h3>
+              <div class="inline-actions">
+                <button id="selectAllSectionsBtn" class="text-link" type="button">Chọn tất cả</button>
+                <span class="dot-sep">•</span>
+                <button id="clearAllSectionsBtn" class="text-link" type="button">Bỏ chọn</button>
+              </div>
+            </div>
+            <div id="sectionChecklist" class="section-checklist">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="setup-section">
+            <h3>Tùy chọn luyện tập</h3>
+            <div class="toggle-grid">
+              <label class="toggle-item">
+                <input type="checkbox" id="shuffleQuestionsToggle" />
+                <div>
+                  <strong>Xáo trộn thứ tự câu hỏi</strong>
+                  <small>Thay đổi thứ tự câu hỏi mỗi lần làm bài</small>
+                </div>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="shuffleOptionsToggle" />
+                <div>
+                  <strong>Xáo trộn đáp án A, B, C, D</strong>
+                  <small>Tránh học vẹt theo vị trí chữ cái</small>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="setup-footer">
+            <div class="setup-summary-text">
+              Đã chọn <strong id="selectedQuestionCount">0</strong> câu hỏi
+            </div>
+            <div class="setup-footer-actions">
+              <button id="startMultiplayerFromSetupBtn" class="btn btn-secondary btn-lg" type="button">
+                🏆 Thi đấu nhiều người
+              </button>
+              <button id="startQuizBtn" class="btn btn-primary btn-lg" type="button">
+                Bắt đầu làm bài →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: ACTIVE QUIZ -->
+      <section id="quizView" class="view" aria-label="Làm bài trắc nghiệm">
+        <div class="quiz-topbar">
+          <button id="exitQuizBtn" class="btn btn-ghost btn-sm" type="button">
+            ← Thoát bài làm
+          </button>
+
+          <div class="quiz-live-stats">
+            <span id="livePlayerBadge" class="stat-pill stat-player hidden"></span>
+            <span id="liveTimerBadge" class="stat-pill stat-timer hidden" title="Thời gian làm bài">
+              ⏱ <strong id="liveTimerText">00:00</strong>
+            </span>
+            <span class="stat-pill stat-correct" title="Số câu đúng">
+              ✓ <strong id="liveCorrectCount">0</strong>
+            </span>
+            <span class="stat-pill stat-wrong" title="Số câu sai">
+              ✕ <strong id="liveWrongCount">0</strong>
+            </span>
+            <span class="stat-pill stat-progress">
+              Câu <strong id="liveCurrentNum">1</strong>/<span id="liveTotalNum">50</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div id="quizProgressBar" class="progress-fill"></div>
+        </div>
+
+        <div class="quiz-layout">
+          <!-- Question Main Area -->
+          <div class="question-stage">
+            <article class="question-card">
+              <div class="question-meta">
+                <span id="questionSectionTag" class="section-tag">Phần I</span>
+                <span id="questionStatusTag" class="status-tag">Chưa trả lời</span>
+              </div>
+
+              <h2 id="questionText" class="question-text">Nội dung câu hỏi</h2>
+
+              <div id="optionsList" class="options-list" role="radiogroup" aria-label="Các phương án trả lời">
+                <!-- Option buttons rendered by JS -->
+              </div>
+
+              <!-- Instant Feedback & Explanation -->
+              <div id="feedbackBox" class="feedback-box hidden" aria-live="polite">
+                <div class="feedback-header">
+                  <span id="feedbackBadge" class="feedback-badge"></span>
+                  <span id="feedbackAnswerRef" class="feedback-answer-ref"></span>
+                </div>
+                <div class="feedback-body">
+                  <h4>Giải thích lý thuyết</h4>
+                  <p id="feedbackExplanation"></p>
+                </div>
+              </div>
+
+              <div class="question-nav-footer">
+                <button id="prevQuestionBtn" class="btn btn-secondary" type="button">
+                  ← Câu trước
+                </button>
+                <div class="keyboard-hint">
+                  Phím tắt: <kbd>A</kbd>–<kbd>D</kbd> chọn, <kbd>→</kbd> câu tiếp
+                </div>
+                <button id="nextQuestionBtn" class="btn btn-primary" type="button">
+                  Câu tiếp theo →
+                </button>
+              </div>
+            </article>
+          </div>
+
+          <!-- Question Map Sidebar -->
+          <aside class="question-map-panel">
+            <div class="map-header">
+              <h3>Bảng câu hỏi</h3>
+              <span id="mapAnsweredRatio" class="mono-muted">0/50</span>
+            </div>
+            <div id="questionMapGrid" class="question-map-grid">
+              <!-- Numbered pills rendered by JS -->
+            </div>
+            <div class="map-legend">
+              <span><i class="dot dot-current"></i> Đang xem</span>
+              <span><i class="dot dot-correct"></i> Đúng</span>
+              <span><i class="dot dot-wrong"></i> Sai</span>
+              <span><i class="dot dot-idle"></i> Chưa làm</span>
+            </div>
+            <button id="finishEarlyBtn" class="btn btn-outline btn-full" type="button">
+              Nộp bài &amp; Xem tổng kết
+            </button>
+          </aside>
+        </div>
+      </section>
+
+      <!-- VIEW 4: SUMMARY / RESULTS -->
+      <section id="resultView" class="view" aria-label="Kết quả bài làm">
+        <div class="result-card">
+          <div class="result-hero">
+            <div class="score-ring-wrap">
+              <div id="scoreRing" class="score-ring">
+                <div class="score-ring-inner">
+                  <strong id="resultPercent">0%</strong>
+                  <span>Độ chính xác</span>
+                </div>
+              </div>
+            </div>
+            <div class="result-summary">
+              <span class="eyebrow">Hoàn thành bài ôn tập</span>
+              <h2 id="resultTitle">Kết quả của bạn</h2>
+              <p id="resultMessage" class="muted"></p>
+              <div class="result-metrics">
+                <div class="metric-box">
+                  <span class="metric-label">Số câu đúng</span>
+                  <strong id="resultCorrect" class="text-success">0</strong>
+                </div>
+                <div class="metric-box">
+                  <span class="metric-label">Số câu sai</span>
+                  <strong id="resultWrong" class="text-danger">0</strong>
+                </div>
+                <div class="metric-box">
+                  <span class="metric-label">Chưa trả lời</span>
+                  <strong id="resultSkipped">0</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-actions">
+            <button id="retryWrongBtn" class="btn btn-primary" type="button">
+              Làm lại các câu sai
+            </button>
+            <button id="retryAllBtn" class="btn btn-secondary" type="button">
+              Làm lại toàn bộ
+            </button>
+            <button id="backToLibraryFromResult" class="btn btn-ghost" type="button">
+              Về thư viện đề
+            </button>
+          </div>
+
+          <div class="result-breakdown">
+            <h3>Thống kê theo học phần</h3>
+            <div id="sectionBreakdownList" class="breakdown-list">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="result-review">
+            <div class="review-header">
+              <h3>Xem lại chi tiết câu hỏi &amp; giải thích</h3>
+              <div class="review-filters">
+                <button class="chip active" data-review-filter="all" type="button">Tất cả</button>
+                <button class="chip" data-review-filter="wrong" type="button">Chỉ câu sai</button>
+                <button class="chip" data-review-filter="correct" type="button">Chỉ câu đúng</button>
+              </div>
+            </div>
+            <div id="reviewList" class="review-list">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- VIEW 5: MULTIPLAYER LOBBY -->
+      <section id="multiplayerView" class="view" aria-label="Phòng thi đấu nhiều người">
+        <div class="breadcrumb-row">
+          <button id="backToLibraryFromMp" class="btn btn-ghost btn-sm" type="button">
+            ← Quay lại thư viện
+          </button>
+        </div>
+
+        <div class="mp-card">
+          <div class="mp-header">
+            <span class="eyebrow">Chế độ nhiều người chơi • Bảng xếp hạng</span>
+            <h2>Thi đấu &amp; Xếp hạng cùng nhóm</h2>
+            <p class="muted">
+              Tạo phòng thi luân phiên trên cùng thiết bị hoặc chia sẻ <strong>Mã đề thi</strong> để bạn bè làm trên máy riêng rồi tổng hợp thứ hạng.
+            </p>
+          </div>
+
+          <div class="mp-tabs">
+            <button class="chip active" data-mp-tab="host" type="button">Tạo phòng thi (Host)</button>
+            <button class="chip" data-mp-tab="join" type="button">Tham gia bằng Mã đề</button>
+          </div>
+
+          <!-- TAB: HOST -->
+          <div id="mpHostPanel" class="mp-panel">
+            <div class="mp-form-grid">
+              <div>
+                <label class="field-label" for="mpRoomNameInput">Tên phòng thi:</label>
+                <input id="mpRoomNameInput" class="text-input" type="text" value="Phòng Ôn Tập Brand Marketing" />
+              </div>
+              <div>
+                <label class="field-label" for="mpQuizSelect">Chọn bộ câu hỏi:</label>
+                <select id="mpQuizSelect" class="text-input"></select>
+              </div>
+            </div>
+
+            <div class="mp-players-block">
+              <div class="setup-section-head">
+                <h3>Danh sách người tham gia (thi đấu theo lượt hoặc nhiều tab)</h3>
+                <span id="mpPlayerCountBadge" class="badge badge-accent">2 người</span>
+              </div>
+              <div class="mp-add-player-row">
+                <input id="mpNewPlayerInput" class="text-input" type="text" placeholder="Nhập tên người chơi mới (VD: Minh Anh)..." />
+                <button id="mpAddPlayerBtn" class="btn btn-secondary" type="button">+ Thêm người</button>
+              </div>
+              <div id="mpPlayerChips" class="mp-player-chips"></div>
+            </div>
+
+            <div class="mp-share-box">
+              <div>
+                <strong>Mã đề thi dùng chung (gửi cho bạn bè làm từ xa):</strong>
+                <p class="muted" style="margin: 2px 0 0; font-size: 0.82rem;">
+                  Người nhận vào mục <em>Tham gia bằng Mã đề</em> để làm đúng bộ câu hỏi này, sau đó gửi lại Mã kết quả cho bạn.
+                </p>
+              </div>
+              <div class="mp-code-row">
+                <input id="mpRoomCodeOutput" class="code-input" type="text" readonly />
+                <button id="copyRoomCodeBtn" class="btn btn-outline btn-sm" type="button">Sao chép mã</button>
+              </div>
+            </div>
+
+            <div class="mp-footer">
+              <button id="openLeaderboardDirectlyBtn" class="btn btn-ghost" type="button">
+                Xem bảng xếp hạng phòng này
+              </button>
+              <button id="startMpTurnBtn" class="btn btn-primary btn-lg" type="button">
+                Bắt đầu lượt thi đầu tiên →
+              </button>
+            </div>
+          </div>
+
+          <!-- TAB: JOIN BY CODE -->
+          <div id="mpJoinPanel" class="mp-panel hidden">
+            <div class="mp-form-grid">
+              <div>
+                <label class="field-label" for="mpJoinNameInput">Tên của bạn:</label>
+                <input id="mpJoinNameInput" class="text-input" type="text" placeholder="VD: Hoàng Nam" />
+              </div>
+              <div>
+                <label class="field-label" for="mpJoinCodeInput">Dán Mã đề thi từ Host:</label>
+                <input id="mpJoinCodeInput" class="code-input" type="text" placeholder="QH-..." />
+              </div>
+            </div>
+            <div id="mpJoinErrorBox" class="alert-error hidden"></div>
+            <div class="mp-footer" style="justify-content: flex-end;">
+              <button id="joinByCodeBtn" class="btn btn-primary btn-lg" type="button">
+                Vào làm bài ngay →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: LEADERBOARD / MULTIPLAYER RESULTS -->
+      <section id="leaderboardView" class="view" aria-label="Bảng xếp hạng">
+        <div class="breadcrumb-row">
+          <button id="backToMpFromLeaderboard" class="btn btn-ghost btn-sm" type="button">
+            ← Quay lại phòng thi
+          </button>
+        </div>
+
+        <div class="result-card">
+          <div class="leaderboard-header">
+            <div>
+              <span class="eyebrow">Bảng xếp hạng chung cuộc</span>
+              <h2 id="lbRoomTitle">Phòng thi</h2>
+              <p id="lbQuizSubtitle" class="muted"></p>
+            </div>
+            <div class="leaderboard-actions">
+              <button id="lbNextTurnBtn" class="btn btn-primary hidden" type="button">
+                Lượt tiếp theo →
+              </button>
+              <button id="lbResetRoomBtn" class="btn btn-secondary" type="button">
+                Làm mới bảng điểm
+              </button>
+            </div>
+          </div>
+
+          <!-- Remote Result Code Share (for Join-by-code player) -->
+          <div id="lbMyResultCodeBox" class="mp-share-box hidden" style="margin-bottom: 22px;">
+            <div>
+              <strong>Mã kết quả của bạn (gửi cho Host để lên bảng xếp hạng chung):</strong>
+              <p class="muted" style="margin: 2px 0 0; font-size: 0.82rem;">
+                Nếu bạn và Host mở trên cùng một trình duyệt, kết quả đã tự động đồng bộ.
+              </p>
+            </div>
+            <div class="mp-code-row">
+              <input id="lbMyResultCodeInput" class="code-input" type="text" readonly />
+              <button id="copyMyResultCodeBtn" class="btn btn-primary btn-sm" type="button">Sao chép kết quả</button>
+            </div>
+          </div>
+
+          <!-- Podium Top 3 -->
+          <div id="lbPodium" class="lb-podium"></div>
+
+          <!-- Full Ranking Table -->
+          <div class="lb-table-wrap">
+            <table class="lb-table">
+              <thead>
+                <tr>
+                  <th>Hạng</th>
+                  <th>Người tham gia</th>
+                  <th>Số câu đúng</th>
+                  <th>Tỷ lệ</th>
+                  <th>Thời gian</th>
+                  <th>Điểm số</th>
+                </tr>
+              </thead>
+              <tbody id="lbTableBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Host: Import remote player result code -->
+          <div class="mp-share-box" style="margin-top: 24px;">
+            <div>
+              <strong>Gộp kết quả từ bạn bè làm từ xa:</strong>
+              <p class="muted" style="margin: 2px 0 0; font-size: 0.82rem;">
+                Dán Mã kết quả (<code>QR-...</code>) mà bạn bè gửi cho bạn để cập nhật vào bảng xếp hạng.
+              </p>
+            </div>
+            <div class="mp-code-row">
+              <input id="lbImportResultInput" class="code-input" type="text" placeholder="Dán mã QR-... tại đây" />
+              <button id="lbImportResultBtn" class="btn btn-secondary btn-sm" type="button">+ Gộp điểm</button>
+            </div>
+            <div id="lbImportError" class="alert-error hidden"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: IMPORT / ADD NEW QUIZ -->
+  <div id="importModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="importModalTitle">Thêm bộ quiz mới</h3>
+        <button class="icon-close" data-close-modal="importModal" type="button" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted">
+          Tải lên file <code>.json</code> hoặc dán dữ liệu JSON theo cấu trúc chuẩn để thêm ngay vào trình duyệt (lưu cục bộ trên máy bạn).
+        </p>
+
+        <div class="import-actions-row">
+          <label class="btn btn-secondary btn-sm file-upload-label">
+            Chọn file .json
+            <input id="importFileInput" type="file" accept=".json,application/json" hidden />
+          </label>
+          <button id="downloadTemplateBtn" class="btn btn-ghost btn-sm" type="button">
+            Tải file JSON mẫu
+          </button>
+          <button id="fillSampleJsonBtn" class="btn btn-ghost btn-sm" type="button">
+            Điền dữ liệu mẫu
+          </button>
+        </div>
+
+        <label class="field-label" for="importJsonTextarea">Nội dung JSON bộ câu hỏi:</label>
+        <textarea id="importJsonTextarea" class="code-textarea" rows="11" placeholder='{
+  "title": "Tên bộ quiz",
+  "category": "Môn học",
+  "questions": [ ... ]
+}'></textarea>
+
+        <div id="importErrorBox" class="alert-error hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close-modal="importModal" type="button">Hủy</button>
+        <button id="confirmImportBtn" class="btn btn-primary" type="button">Lưu bộ quiz</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GUIDE FOR DEVELOPER / FILE-BASED EXTENSION -->
+  <div id="guideModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="guideModalTitle">Cách bổ sung thêm các bộ quiz khác</h3>
+        <button class="icon-close" data-close-modal="guideModal" type="button" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body guide-content">
+        <div class="guide-block">
+          <h4>Cách 1: Thêm trực tiếp trên web (Nhanh nhất)</h4>
+          <p>Nhấn nút <strong>+ Thêm bộ quiz</strong> ở góc trên bên phải, tải file <code>.json</code> mẫu về, điền câu hỏi rồi nhập lại vào web. Dữ liệu sẽ được lưu trong trình duyệt.</p>
+        </div>
+        <div class="guide-block">
+          <h4>Cách 2: Thêm file cố định vào thư mục <code>quizzes/</code></h4>
+          <ol>
+            <li>Sao chép file <code>quizzes/template.example.js</code> thành một file mới, ví dụ <code>quizzes/digital-marketing.js</code>.</li>
+            <li>Điền danh sách câu hỏi, đáp án đúng (<code>"A"</code>, <code>"B"</code>, <code>"C"</code> hoặc <code>"D"</code>) và phần <code>explanation</code>.</li>
+            <li>Mở file <code>quizzes/manifest.js</code> và thêm đường dẫn file mới vào mảng <code>window.QUIZ_FILES</code>.</li>
+            <li>Tải lại trang <code>index.html</code> — bộ quiz mới sẽ tự động xuất hiện!</li>
+          </ol>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-close-modal="guideModal" type="button">Đã hiểu</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="quizzes/manifest.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
